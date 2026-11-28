@@ -89,6 +89,7 @@ header{padding:28px 0 40px;display:flex;align-items:center;justify-content:space
 .dbadge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:100px;border:1px solid;font-family:var(--font-body)}
 .dbadge.avail{background:rgba(82,201,122,0.08);color:var(--green);border-color:rgba(82,201,122,0.3)}
 .dbadge.taken{background:rgba(224,82,82,0.08);color:var(--red);border-color:rgba(224,82,82,0.25)}
+.dbadge.unknown{background:rgba(245,240,232,0.06);color:var(--muted);border-color:var(--border)}
 .logo-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
 .copy-btn{width:100%;padding:7px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:11px;cursor:pointer;font-family:var(--font-body);transition:all 0.2s;letter-spacing:0.06em;text-transform:uppercase}
 .copy-btn:hover{border-color:var(--gold);color:var(--gold)}
@@ -219,24 +220,40 @@ async function generate() {
   }
 }
 
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(char) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+  });
+}
+
+function domainBadge(ext, avail) {
+  if (avail === true) return '<span class="dbadge avail">&#10003; .' + esc(ext) + '</span>';
+  if (avail === false) return '<span class="dbadge taken">&#10007; .' + esc(ext) + '</span>';
+  return '<span class="dbadge unknown">? .' + esc(ext) + '</span>';
+}
+
 function renderResults(names) {
   document.getElementById('names-grid').innerHTML = names.map(function(n, i) {
     var domainHTML = Object.entries(n.domains || {}).map(function(entry) {
-      var ext = entry[0], avail = entry[1];
-      return '<span class="dbadge ' + (avail ? 'avail' : 'taken') + '">' + (avail ? '&#10003;' : '&#10007;') + ' .' + ext + '</span>';
+      return domainBadge(entry[0], entry[1]);
     }).join('');
     return '<div class="name-card" style="animation-delay:' + (i * 0.04) + 's">' +
-      '<div class="brand-name">' + n.name + '</div>' +
-      '<div class="tagline">' + (n.tagline || '') + '</div>' +
-      '<div class="story">' + (n.story || '') + '</div>' +
+      '<div class="brand-name">' + esc(n.name) + '</div>' +
+      '<div class="tagline">' + esc(n.tagline || '') + '</div>' +
+      '<div class="story">' + esc(n.story || '') + '</div>' +
       '<div class="domains">' + domainHTML + '</div>' +
-      '<div class="logo-box">' + (n.logoConcept || '') + '</div>' +
-      '<button class="copy-btn" onclick="copyName(\'' + n.name.replace(/'/g, "\\'") + '\')">Copy Name</button>' +
+      '<div class="logo-box">' + esc(n.logoConcept || '') + '</div>' +
+      '<button class="copy-btn" data-name="' + esc(n.name) + '">Copy Name</button>' +
       '</div>';
   }).join('');
   document.getElementById('results').style.display = 'block';
   document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+
+document.getElementById('names-grid').addEventListener('click', function(event) {
+  var button = event.target.closest('.copy-btn');
+  if (button) copyName(button.dataset.name);
+});
 
 function exportPDF() {
   if (!lastResults.length) { showToast('Generate names first!'); return; }
@@ -257,7 +274,10 @@ function exportPDF() {
     doc.setFont('helvetica', 'normal'); doc.setTextColor(40);
     var lines = doc.splitTextToSize(n.story || '', 170);
     doc.text(lines, 20, y); y += lines.length * 5 + 4;
-    var domains = Object.entries(n.domains || {}).map(function(e) { return '.' + e[0] + ': ' + (e[1] ? 'Available' : 'Taken'); }).join('  ');
+    var domains = Object.entries(n.domains || {}).map(function(e) {
+      var state = e[1] === true ? 'Available' : e[1] === false ? 'Taken' : 'Unknown';
+      return '.' + e[0] + ': ' + state;
+    }).join('  ');
     doc.setFontSize(9); doc.setTextColor(120);
     doc.text(domains, 20, y); y += 10;
     doc.setTextColor(0);

@@ -5,19 +5,22 @@ Generate premium startup brand names with AI. Instant domain availability check 
 ## Tech Stack
 
 - Frontend — Vanilla HTML/CSS/JS (single file, no build step)
-- AI — [Groq](https://console.groq.com) with Llama 4 Scout
-- Hosting — [Vercel](https://vercel.com) (serverless)
+- AI — [Groq](https://console.groq.com) with `openai/gpt-oss-120b`
+- Domains — live RDAP lookup for `.com` `.io` `.ai` `.in` (available, taken, or unknown)
+- Hosting — [Netlify](https://netlify.com) or [Vercel](https://vercel.com)
 
 ## Project Structure
 
 ```
-├── index.html        # Full frontend
-├── api/
-│   └── generate.js   # Vercel serverless function (Groq)
-├── sitemap.xml       # SEO sitemap (update your domain)
-├── robots.txt        # SEO robots file
-├── vercel.json       # Vercel routing config
-└── .env              # Local env vars (never commit)
+├── index.html                 # Full frontend
+├── lib/brandmint.js           # Name generation + domain lookup
+├── api/generate.js            # Vercel serverless function
+├── netlify/functions/         # Netlify function
+├── netlify.toml               # Netlify config
+├── server.js                  # Local dev server
+├── sitemap.xml                # SEO sitemap (update your domain)
+├── robots.txt                 # SEO robots file
+└── .env                       # Local env vars (never commit)
 ```
 
 ## Setup
@@ -39,13 +42,25 @@ GROQ_API_KEY=gsk_your_key_here
 ### 3. Run locally
 
 ```bash
-npm install -g vercel
-vercel dev
+npm run dev
 ```
 
-Runs at `http://localhost:3000` with the API and `.env` loaded automatically.
+Runs at `http://localhost:4173`. The page loads without a key. Generating names needs `GROQ_API_KEY`.
 
-### 4. Deploy to Vercel
+```bash
+npm test
+```
+
+### 4. Deploy to Netlify
+
+1. Import the GitHub repo in Netlify
+2. Build command: leave empty. Publish directory: `.`
+3. Site → Environment variables → `GROQ_API_KEY`
+4. Deploy
+
+`/api/generate` is routed to the Netlify function.
+
+### 5. Deploy to Vercel
 
 ```bash
 vercel
@@ -61,7 +76,7 @@ Deploy to production:
 vercel --prod
 ```
 
-### 5. Update SEO (optional)
+### 6. Update SEO (optional)
 
 Replace `yourdomain.com` with your actual domain in:
 - `index.html` — canonical URL and OG tags

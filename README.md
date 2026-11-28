@@ -2,12 +2,14 @@
 
 Generate premium startup brand names with AI. Instant domain availability check for `.com` `.io` `.ai` `.in`. Free, no sign-in required.
 
+🌐 **Live:** [brand-mint.netlify.app](https://brand-mint.netlify.app/)
+
 ## Tech Stack
 
 - Frontend — Vanilla HTML/CSS/JS (single file, no build step)
 - AI — [Groq](https://console.groq.com) with `openai/gpt-oss-120b`
 - Domains — live RDAP lookup for `.com` `.io` `.ai` `.in` (available, taken, or unknown)
-- Hosting — [Netlify](https://netlify.com) or [Vercel](https://vercel.com)
+- Hosting — [Netlify](https://brand-mint.netlify.app/)
 
 ## Project Structure
 
@@ -53,6 +55,8 @@ npm test
 
 ### 4. Deploy to Netlify
 
+Live site: [https://brand-mint.netlify.app/](https://brand-mint.netlify.app/)
+
 1. Import the GitHub repo in Netlify
 2. Build command: leave empty. Publish directory: `.`
 3. Site → Environment variables → `GROQ_API_KEY`
@@ -78,7 +82,7 @@ vercel --prod
 
 ### 6. Update SEO (optional)
 
-Replace `yourdomain.com` with your actual domain in:
+The live domain is `brand-mint.netlify.app`. Replace `yourdomain.com` with that domain in:
 - `index.html` — canonical URL and OG tags
 - `sitemap.xml`
 - `robots.txt`
